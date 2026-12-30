@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.2](https://github.com/legendsciber/reseam-patches/compare/v0.1.1...v0.1.2) (2026-12-30)
+
+### 📝 Other Changes
+
+* polish README and remove duplicate patch details ([868f27e](https://github.com/legendsciber/reseam-patches/commit/868f27e0059b7a0acecbdc6059c11df83499ebf4))
+
 ## [0.1.1](https://github.com/legendsciber/reseam-patches/compare/v0.1.0...v0.1.1) (2026-12-30)
 
 ### 🐛 Bug Fixes

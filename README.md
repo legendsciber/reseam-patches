@@ -20,6 +20,14 @@ build or run time.
 ## Patches
 
 <!-- patches:start -->
+
+### `com.maxgames.stickwarlegacy` 2026.1.3480
+
+| Patch | What it does |
+|---|---|
+| Stick War: Legacy Free IAP | Every in-app purchase is granted instantly and free without Google Play billing: gem packs, chests, item packs, disable ads, the Infinity Fan Pack, starter packs and skin bundles are delivered through the game's own purchase grant path. |
+| Stick War: Legacy Remove Google Play Requirement | Removes the mandatory PairIP startup, signature and Google Play license gates so Stick War: Legacy launches without Google Play services, while restoring its encrypted strings and reflected activity callbacks, and keeping the Unity player, asset packs and optional integrations intact. |
+
 <!-- patches:end -->
 
 ## Add to Reseam Manager
