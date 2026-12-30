@@ -1,0 +1,6 @@
+[bundle]
+name = "legendsciber-patches"
+author = "legendsciber"
+description = "Reseam patches by legendsciber"
+license = "AGPL-3.0"
+format_version = 1
