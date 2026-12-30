@@ -25,7 +25,11 @@ val stickWarFreeIap = patch(StickWarLegacyStrings.stickWarFreeIap) {
         }
 
         val path = "lib/arm64-v8a/libil2cpp.so"
-        val bytes = files.read(path) ?: error("Missing $path")
+        val (scope, bytes) = files.readFromComponents(path)
+            ?: error(
+                "Missing $path. If the app is split, add its arm64-v8a split APK too. " +
+                    "Loaded components: ${files.describeComponents()}",
+            )
         val end = PURCHASE_DISPATCH_SITE + PURCHASE_DISPATCH_ORIGINAL.size
         if (end > bytes.size) {
             error("libil2cpp.so purchase dispatch site is out of bounds")
@@ -36,7 +40,7 @@ val stickWarFreeIap = patch(StickWarLegacyStrings.stickWarFreeIap) {
             }
         }
         PURCHASE_DISPATCH_PATCHED.copyInto(bytes, PURCHASE_DISPATCH_SITE)
-        files.writeStored(path, bytes)
+        scope.writeStored(path, bytes)
         log.info("Patched libil2cpp.so purchase dispatch at 0x${PURCHASE_DISPATCH_SITE.toString(16)}")
     }
 }

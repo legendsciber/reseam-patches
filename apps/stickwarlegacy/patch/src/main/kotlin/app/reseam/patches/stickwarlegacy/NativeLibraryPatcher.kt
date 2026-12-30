@@ -74,12 +74,16 @@ internal object NativeLibraryPatcher {
         for (library in patches) {
             val expected = EXPECTED_ORIGINAL_SHA256[library.path]
                 ?: throw PatchException("Unsupported native library in patch data: ${library.path}")
-            val original = files.read(library.path)
-                ?: throw PatchException("Missing native library: ${library.path}")
+            val (scope, original) = files.readFromComponents(library.path)
+                ?: throw PatchException(
+                    "Missing native library: ${library.path}. " +
+                        "This patch needs the arm64-v8a native libraries; if the app is split, " +
+                        "add its arm64-v8a split APK too. Loaded components: ${files.describeComponents()}",
+                )
             if (sha256(original) != expected) {
                 throw PatchException("Unsupported ${library.path}; expected Stick War: Legacy 2026.1.3480")
             }
-            files.writeStored(library.path, repairLibrary(original, library))
+            scope.writeStored(library.path, repairLibrary(original, library))
         }
     }
 
