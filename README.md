@@ -54,14 +54,27 @@ reseam patch StickWarLegacy.apk \
 
 ## Release
 
-The workflow in `.github/workflows/release.yml` runs on `v*` tags, builds and signs the bundle,
-publishes it with `reseam release patches`, and updates the patch list above.
+Everything is automatic on every push to `main` (and on manual `workflow_dispatch`):
+
+1. `.github/scripts/release.mjs` reads the conventional commit types since the latest tag and
+   chooses the next version: `feat` bumps minor, breaking changes (`!:` or
+   `BREAKING CHANGE`) bump major, and every other commit bumps patch. The first release is
+   `v0.1.0`.
+2. It generates `CHANGELOG.md` and the release notes.
+3. The workflow builds and signs the bundle, updates the patch list in `README.md`, commits both
+   files with `[skip ci]`, and tags the release commit.
+4. It pushes the commit and tag, then runs `reseam release patches` to publish the GitHub release
+   with the signed `.reseam` bundle and `patches.json`.
+
+The release commit is marked `[skip ci]`, so it does not trigger another release.
+
+One-time setup:
 
 1. Add the signing key as the repository secret `BUNDLE_SIGNING_KEY_B64`:
-   `base64 -w0 ~/.reseam/bundle-signing.key`.
+   `base64 -w0 ~/.reseam/bundle-signing.key`. The workflow fails with a clear error until this
+   secret exists.
 2. On Forgejo, set the repository variable `RUNNER` to a runner label with Java and Node.js.
    GitHub uses `ubuntu-latest`.
-3. Push a tag: `git tag v0.1.0 && git push origin v0.1.0`.
 
 Share the source with (`legendsciber` is this bundle's author; change it if your repository lives
 somewhere else):

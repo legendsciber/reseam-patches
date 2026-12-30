@@ -2,21 +2,27 @@ name: release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
 jobs:
   release:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message || '', '[skip ci]') }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     env:
       RESEAM_BIN: ${{ github.workspace }}/engine/reseam
       RESEAM_BUNDLE_KEY: ${{ github.workspace }}/bundle-signing.key
       RELEASE_TOKEN: ${{ github.token }}
     steps:
-      # Full history, so the release notes can list the commits since the previous tag.
+      # Full history, so the next version, changelog and release notes use commits and tags.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -28,28 +34,59 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+
+      - name: Compute the next release
+        id: version
+        run: node .github/scripts/release.mjs
+
       - name: Install the Reseam CLI and signing key
+        if: ${{ steps.version.outputs.release == 'true' }}
         run: |
           mkdir -p engine
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
           curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
           chmod +x engine/reseam
+          if [ -z "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" ]; then
+            echo "::error::Add the repository secret BUNDLE_SIGNING_KEY_B64 with \`base64 -w0 ~/.reseam/bundle-signing.key\` as its value."
+            exit 1
+          fi
           echo "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" | base64 -d > bundle-signing.key
 
       - name: Build the bundle
-        run: ./gradlew bundle -PreleaseTag=$GITHUB_REF_NAME --no-daemon
-
-      - name: Publish the release
-        run: engine/reseam release patches build/reseam/*.reseam --tag $GITHUB_REF_NAME
+        if: ${{ steps.version.outputs.release == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: ./gradlew bundle -PreleaseTag="$TAG" --no-daemon
 
       - name: Update the patch list in the README
-        env:
-          BRANCH: ${{ github.event.repository.default_branch }}
+        if: ${{ steps.version.outputs.release == 'true' }}
         run: |
           engine/reseam bundle list --json build/reseam/*.reseam > build/patch-list.json
-          git checkout "$BRANCH"
           node .github/scripts/patch-list.mjs build/patch-list.json README.md
-          git diff --quiet README.md && exit 0
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "docs: update the patch list for $GITHUB_REF_NAME" README.md
-          git push origin "$BRANCH"
+
+      - name: Commit the release metadata and tag it
+        if: ${{ steps.version.outputs.release == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "No release metadata changes to commit."
+          else
+            git commit -m "chore: Release $TAG [skip ci]"
+          fi
+          git tag "$TAG"
+          git push origin "HEAD:$BRANCH"
+          git push origin "$TAG"
+
+      - name: Publish the release
+        if: ${{ steps.version.outputs.release == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: engine/reseam release patches build/reseam/*.reseam --tag "$TAG" --notes build/notes.md
