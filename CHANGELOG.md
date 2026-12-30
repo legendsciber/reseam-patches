@@ -1,1 +1,14 @@
 # Changelog
+
+## [0.1.0](https://github.com/legendsciber/reseam-patches/releases/tag/v0.1.0) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* import Reseam code-block helpers ([bb4b91a](https://github.com/legendsciber/reseam-patches/commit/bb4b91a611c2f2ae68a3e064b8e749d1015d5d1e))
+
+### 📝 Other Changes
+
+* automate releases on every push to main ([c89b650](https://github.com/legendsciber/reseam-patches/commit/c89b6501e6e48269e3cb7c69eca127c1f615a672))
+* Add release workflow ([0f699de](https://github.com/legendsciber/reseam-patches/commit/0f699de58cec42e3e1498667844741187a3ebf6f))
+* Add Stick War: Legacy Reseam patch bundle ([199e57f](https://github.com/legendsciber/reseam-patches/commit/199e57faf41826f206a0bd99ba9a694939264a9f))
+* Initial commit ([2683e0b](https://github.com/legendsciber/reseam-patches/commit/2683e0bb4aa317b6babb4513caeebbb5733e21a7))
