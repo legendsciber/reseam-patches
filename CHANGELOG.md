@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1](https://github.com/legendsciber/reseam-patches/compare/v0.1.0...v0.1.1) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* find native libraries in split APK components ([fbb46ed](https://github.com/legendsciber/reseam-patches/commit/fbb46edba188e14e66fb3db02e2addbafcd97349))
+
 ## [0.1.0](https://github.com/legendsciber/reseam-patches/releases/tag/v0.1.0) (2026-12-30)
 
 ### 🐛 Bug Fixes
