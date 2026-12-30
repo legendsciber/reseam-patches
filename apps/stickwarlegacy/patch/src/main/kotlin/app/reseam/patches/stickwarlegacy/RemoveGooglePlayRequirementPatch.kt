@@ -3,8 +3,10 @@ package app.reseam.patches.stickwarlegacy
 import app.reseam.patch.BytecodeScope
 import app.reseam.patch.ManifestScope
 import app.reseam.patch.Type
+import app.reseam.patch.addMethod
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.alwaysReturnNull
+import app.reseam.patch.before
 import app.reseam.patch.className
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Method
